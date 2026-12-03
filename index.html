@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANiMATi | Pracownia Animacji 2D i Rysunku w Gdańsku by Matteo Ciompallini</title>
+  <meta name="description" content="Indywidualne warsztaty klasycznej animacji 2D i rysunku w Gdańsku dla dzieci, młodzieży oraz kandydatów na studia (Szkoła Filmowa w Łodzi, ASP). Prowadzący: Matteo Ciompallini." />
+
+  <!-- Google Fonts: Fraunces (szeryfowy nagłówkowy) oraz Plus Jakarta Sans (czytelny bezszeryfowy) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Konfiguracja kolorów i fontów w Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F9F7F2',        /* Ciepły papier rysunkowy */
+            paperDark: '#F0ECE1',    /* Ciemniejszy odcień kartonu */
+            graphite: '#1E1E1E',     /* Ciemny grafit ołówka */
+            graphiteSoft: '#4A4843', /* Miękki grafit do opisów */
+            vermilion: '#D94E34',    /* Akcent cynobrowy / terakota */
+            vermilionDark: '#B83D26',
+            sketchBlue: '#6BA4D9',   /* Non-photo blue – linia konstrukcyjna animatora */
+            sketchBlueLight: '#E8F2FA'
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 10px 30px -10px rgba(30, 30, 30, 0.08)',
+            'sketch': '4px 4px 0px #1E1E1E',
+            'sketch-blue': '4px 4px 0px #6BA4D9',
+            'sketch-vermilion': '4px 4px 0px #D94E34',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Subtelna siatka stołu animatora (Light Table Grid) */
+    .animator-grid {
+      background-color: #F9F7F2;
+      background-image: 
+        linear-gradient(to right, rgba(107, 164, 217, 0.14) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(107, 164, 217, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Podświetlenie przypominające zakreślenie ołówkiem/markerem */
+    .sketch-highlight {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+    .sketch-highlight::after {
+      content: '';
+      position: absolute;
+      left: -2px;
+      right: -2px;
+      bottom: 4px;
+      height: 10px;
+      background-color: rgba(107, 164, 217, 0.35);
+      z-index: -1;
+      border-radius: 4px;
+      transform: rotate(-0.6deg);
+    }
+
+    /* Stylizacja otworów na listwę kołkową (Peg Bar) nad canvasem */
+    .peg-hole {
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Płynna animacja akordeonu FAQ */
+    details > summary {
+      list-style: none;
+    }
+    details > summary::-webkit-details-marker {
+      display: none;
+    }
+    details[open] summary .faq-icon {
+      transform: rotate(45deg);
+    }
+  </style>
+</head>
+<body class="bg-paper text-graphite font-sans antialiased selection:bg-sketchBlue/30 selection:text-graphite">
+
+  <!-- ==================== 1. NAWIGACJA ==================== -->
+  <header class="sticky top-0 z-50 bg-paper/90 backdrop-blur-md border-b border-graphite/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo tekstowe + ikona peg-bar -->
+        <a href="#" class="flex items-center gap-3 group">
+          <div class="w-10 h-10 rounded-xl bg-graphite text-paper flex items-center justify-center shadow-sm group-hover:bg-vermilion transition-colors">
+            <!-- Ikona kołka animatorskiego / klatki -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <circle cx="8" cy="8" r="1" fill="currentColor"/>
+              <circle cx="12" cy="8" r="1.2" fill="currentColor"/>
+              <circle cx="16" cy="8" r="1" fill="currentColor"/>
+              <path d="M7 16c2-4 5-4 7 0s3 1 4-1" stroke="#6BA4D9" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-serif font-bold text-lg sm:text-xl tracking-tight block leading-none">
+              ANiMATi
+            </span>
+            <span class="text-xs font-medium text-graphiteSoft tracking-wide">
+               Pracownia Animacji 2D • Matteo Ciompallini • Gdańsk
+            </span>
+          </div>
+        </a>
+
+        <!-- Menu Desktop -->
+        <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-graphiteSoft">
+          <a href="#programy" class="hover:text-vermilion transition-colors">Programy</a>
+          <a href="#jak-wygladaja" class="hover:text-vermilion transition-colors">Jak pracujemy</a>
+          <a href="#o-mnie" class="hover:text-vermilion transition-colors">O mnie</a>
+          <a href="#cennik" class="hover:text-vermilion transition-colors">Cennik</a>
+          <a href="#faq" class="hover:text-vermilion transition-colors">FAQ</a>
+        </nav>
+
+        <!-- Przyciski akcji w nawigacji -->
+        <div class="flex items-center gap-3">
+          <a href="#kontakt" class="hidden sm:inline-flex items-center justify-center px-5 py-2.5 text-sm font-semibold text-white bg-vermilion hover:bg-vermilionDark rounded-xl shadow-sketch transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+            Umów lekcję
+          </a>
+          <!-- Przycisk menu mobilnego -->
+          <button id="mobile-menu-btn" type="button" aria-label="Otwórz menu" class="md:hidden p-2.5 rounded-xl border border-graphite/15 text-graphite hover:bg-paperDark">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Mobilne (rozwijane) -->
+    <div id="mobile-menu" class="hidden md:hidden bg-paper border-b border-graphite/10 px-4 pt-2 pb-6 space-y-2">
+      <a href="#programy" class="mobile-link block px-3 py-2.5 rounded-lg font-medium hover:bg-paperDark">Programy nauczania</a>
+      <a href="#jak-wygladaja" class="mobile-link block px-3 py-2.5 rounded-lg font-medium hover:bg-paperDark">Jak wyglądają zajęcia</a>
+      <a href="#o-mnie" class="mobile-link block px-3 py-2.5 rounded-lg font-medium hover:bg-paperDark">O prowadzącym</a>
+      <a href="#cennik" class="mobile-link block px-3 py-2.5 rounded-lg font-medium hover:bg-paperDark">Cennik</a>
+      <a href="#faq" class="mobile-link block px-3 py-2.5 rounded-lg font-medium hover:bg-paperDark">Częste pytania (FAQ)</a>
+      <div class="pt-2">
+        <a href="#kontakt" class="mobile-link block w-full text-center px-5 py-3 text-sm font-semibold text-white bg-vermilion rounded-xl shadow-sketch">
+          Umów pierwszą lekcję
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== 2. SEKCJA HERO + INTERAKTYWNY STÓŁ ANIMATORA ==================== -->
+    <section class="animator-grid border-b border-graphite/10 pt-10 pb-16 sm:pt-16 sm:pb-24 overflow-hidden">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          
+          <!-- Lewa kolumna: Tekst i CTA -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-sketchBlue/50 text-xs sm:text-sm font-semibold text-graphite shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-vermilion animate-pulse"></span>
+              Gdańsk • Zajęcia indywidualne 1 na 1 • W pracowni lub z dojazdem
+            </div>
+
+            <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.25rem] font-bold text-graphite leading-[1.12] tracking-tight">
+              Ożyw swój rysunek. Warsztaty <span class="sketch-highlight">klasycznej animacji 2D</span> w Gdańsku.
+            </h1>
+
+            <p class="text-base sm:text-lg text-graphiteSoft leading-relaxed">
+              Od pierwszej odbijającej się piłki i własnego papierowego flipbooka po autorską etiudę i teczkę na studia w <strong>Szkole Filmowej w Łodzi</strong> lub <strong>ASP</strong>. Zajęcia pod okiem praktyka z 12-letnim doświadczeniem.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
+              <a href="#programy" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-semibold text-white bg-vermilion hover:bg-vermilionDark rounded-xl shadow-sketch transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+                Wybierz ścieżkę kursu
+                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </a>
+              <a href="https://www.matteociompallini.com/works" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-6 py-3.5 text-base font-semibold text-graphite bg-white hover:bg-paperDark border-2 border-graphite rounded-xl transition-colors">
+                Zobacz portfolio
+                <svg class="w-4 h-4 ml-2 text-graphiteSoft" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+              </a>
+            </div>
+
+            <!-- Szybkie potwierdzenie kompetencji -->
+            <div class="pt-4 grid grid-cols-3 gap-4 border-t border-graphite/10 text-xs sm:text-sm">
+              <div>
+                <span class="font-serif font-bold text-xl sm:text-2xl text-graphite block">12 lat</span>
+                <span class="text-graphiteSoft">praktyki w branży</span>
+              </div>
+              <div>
+                <span class="font-serif font-bold text-xl sm:text-2xl text-graphite block">PWSFTviT</span>
+                <span class="text-graphiteSoft">dyplom Filmówki w Łodzi</span>
+              </div>
+              <div>
+                <span class="font-serif font-bold text-xl sm:text-2xl text-graphite block">1 na 1</span>
+                <span class="text-graphiteSoft">indywidualny tok nauki</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prawa kolumna: Stół Animatora z Peg Barem i osadzonym wideo Vimeo (Demo Reel) -->
+          <div class="lg:col-span-6">
+            <div class="bg-white rounded-2xl border-2 border-graphite shadow-sketch p-4 sm:p-5 relative">
+              
+              <!-- Listwa kołkowa animatora (Peg Bar) na górze arkusza -->
+              <div class="flex items-center justify-between pb-3 mb-3 border-b border-graphite/10">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-wider font-semibold text-sketchBlue bg-sketchBlueLight px-2.5 py-1 rounded-md">
+                    Demo Reel • Animacja 2D
+                  </span>
+                </div>
+                <!-- Trzy otwory listwy ACME peg-bar -->
+                <div class="flex items-center gap-3" aria-hidden="true" title="Listwa kołkowa animatora (Peg Bar)">
+                  <span class="w-4 h-1.5 rounded-full bg-paperDark border border-graphite/25 peg-hole"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-paperDark border border-graphite/25 peg-hole"></span>
+                  <span class="w-4 h-1.5 rounded-full bg-paperDark border border-graphite/25 peg-hole"></span>
+                </div>
+                <span class="text-xs font-mono text-graphiteSoft">24 FPS • REEL</span>
+              </div>
+
+              <!-- Kontener 16:9 na osadzone wideo z Vimeo (ramka stołu animacyjnego) -->
+              <div class="relative w-full aspect-video rounded-xl bg-graphite border border-sketchBlue/40 overflow-hidden shadow-inner">
+                <!-- PODMIEŃ PONIŻSZY NUMER ID WIDEO VIMEO (np. 123456789) NA SWOJE DEMO REEL -->
+                <iframe
+                  src="https://player.vimeo.com/video/929898602?title=0&byline=0&portrait=0&dnt=1"
+                  class="absolute inset-0 w-full h-full"
+                  frameborder="0"
+                  allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
+                  allowfullscreen
+                  title="Demo Reel – Matteo Ciompallini (Animacja 2D)">
+                </iframe>
+              </div>
+
+              <!-- Stopka karty stołu animacyjnego -->
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-graphiteSoft">
+                <span>
+                  Fragmenty autorskich i komercyjnych realizacji 2D (<strong class="text-graphite">cel animation</strong>, <strong class="text-graphite">cut-out</strong>, <strong class="text-graphite">mixed media</strong>).
+                </span>
+                <a href="https://vimeo.com/929898602" target="_blank" rel="noopener noreferrer" class="font-semibold text-vermilion hover:text-vermilionDark transition-colors shrink-0">
+                  Otwórz na Vimeo ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. PROGRAMY NAUCZANIA (3 GRUPY) ==================== -->
+    <section id="programy" class="py-16 sm:py-24 bg-paper">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="max-w-2xl mb-12 sm:mb-16">
+          <span class="text-xs font-bold uppercase tracking-widest text-vermilion block mb-2">Programy nauczania</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-graphite tracking-tight">
+            Trzy ścieżki dopasowane do wieku i celu
+          </h2>
+          <p class="mt-3 text-graphiteSoft text-base sm:text-lg">
+            Niezależnie od tego, czy Twoje dziecko chce ożywić swoje pierwsze rysunki, czy szykujesz teczkę na egzaminy wstępne do Łodzi lub na ASP — program układamy indywidualnie.
+          </p>
+        </div>
+
+        <!-- Siatka 3 kart programowych -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          
+          <!-- KARTA 1: DZIECI -->
+          <article class="bg-white rounded-2xl border-2 border-graphite/15 hover:border-graphite p-6 sm:p-8 shadow-card transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-sketchBlueLight text-graphite">
+                  Dzieci (8–12 lat)
+                </span>
+                <!-- Prosta ilustracja SVG: Flipbook -->
+                <svg class="w-8 h-8 text-sketchBlue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke-linecap="round"/>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                  <circle cx="13" cy="10" r="2.5" stroke="#D94E34"/>
+                </svg>
+              </div>
+
+              <h3 class="font-serif text-2xl font-bold text-graphite mb-3">
+                Ożywianie wyobraźni
+              </h3>
+              <p class="text-sm text-graphiteSoft mb-6 leading-relaxed">
+                Nauka podstaw ruchu poprzez zabawę z papierem, ołówkiem i prostymi zabawkami optycznymi, zanim przejdziemy do ekranu.
+              </p>
+
+              <ul class="space-y-3.5 text-sm text-graphite mb-6">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-sketchBlueLight text-sketchBlue flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">1</span>
+                  <span><strong>Zabawki optyczne:</strong> budowa własnego taumatropu oraz klasycznego papierowego flipbooka.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-sketchBlueLight text-sketchBlue flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">2</span>
+                  <span><strong>Ćwiczenie Bouncing Ball:</strong> zrozumienie ciężaru, rytmu i sprężystości w przystępnej formie.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-sketchBlueLight text-sketchBlue flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">3</span>
+                  <span><strong>Własny bohater:</strong> zaprojektowanie i wprawienie w ruch wymyślonego stworka lub zwierzątka.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-5 border-t border-graphite/10">
+              <p class="text-xs text-graphiteSoft mb-4">
+                <strong class="text-graphite">Cel:</strong> Rozwój wyobraźni przestrzennej, cierpliwości i czysta radość z pierwszej własnej animacji.
+              </p>
+              <a href="#kontakt" data-select-group="Dzieci (8-12 lat)" class="select-program-btn block w-full text-center py-2.5 px-4 rounded-xl border-2 border-graphite text-sm font-semibold hover:bg-graphite hover:text-white transition-colors">
+                Zapisz dziecko na zajęcia
+              </a>
+            </div>
+          </article>
+
+          <!-- KARTA 2: MŁODZIEŻ -->
+          <article class="bg-white rounded-2xl border-2 border-graphite/15 hover:border-graphite p-6 sm:p-8 shadow-card transition-all flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-paperDark text-graphite">
+                  Młodzież (13–17 lat)
+                </span>
+                <!-- Prosta ilustracja SVG: Rysik / Postać -->
+                <svg class="w-8 h-8 text-graphite" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                  <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                  <circle cx="11" cy="11" r="2" stroke="#D94E34"/>
+                </svg>
+              </div>
+
+              <h3 class="font-serif text-2xl font-bold text-graphite mb-3">
+                Rysunek i charakter ruchu
+              </h3>
+              <p class="text-sm text-graphiteSoft mb-6 leading-relaxed">
+                Świadome budowanie postaci i nadawanie jej osobowości poprzez ekspresyjny rysunek i wyczucie tempa ruchu.
+              </p>
+
+              <ul class="space-y-3.5 text-sm text-graphite mb-6">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-paperDark text-graphite flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">1</span>
+                  <span><strong>Bouncing Ball z emocjami:</strong> jak za pomocą samego ruchu pokazać piłkę nieśmiałą, złą lub zmęczoną.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-paperDark text-graphite flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">2</span>
+                  <span><strong>Podstawy Character Designu:</strong> projektowanie wyrazistej sylwetki, mimiki, proporcji i poz kluczowych.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-paperDark text-graphite flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">3</span>
+                  <span><strong>Cykle animacyjne:</strong> mrugnięcie, skok i reakcja na papierze oraz tablecie graficznym (Toon Boom / Photoshop).</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-5 border-t border-graphite/10">
+              <p class="text-xs text-graphiteSoft mb-4">
+                <strong class="text-graphite">Cel:</strong> Zrozumienie warsztatu animatora 2D i rozwijanie własnego, rozpoznawalnego stylu rysunkowego.
+              </p>
+              <a href="#kontakt" data-select-group="Młodzież (13-17 lat)" class="select-program-btn block w-full text-center py-2.5 px-4 rounded-xl border-2 border-graphite text-sm font-semibold hover:bg-graphite hover:text-white transition-colors">
+                Wybierz kurs dla młodzieży
+              </a>
+            </div>
+          </article>
+
+          <!-- KARTA 3: KANDYDACI NA STUDIA (WYRÓŻNIONA) -->
+          <article class="bg-white rounded-2xl border-2 border-vermilion p-6 sm:p-8 shadow-sketch-vermilion transition-all flex flex-col justify-between relative">
+            <div class="absolute -top-3.5 right-6 bg-vermilion text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+              Przygotowanie do egzaminów
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-5">
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-vermilion/10 text-vermilion">
+                  Kandydaci na studia (Łódź / ASP)
+                </span>
+                <!-- Prosta ilustracja SVG: Taśma filmowa / Storyboard -->
+                <svg class="w-8 h-8 text-vermilion" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"/>
+                </svg>
+              </div>
+
+              <h3 class="font-serif text-2xl font-bold text-graphite mb-3">
+                Warsztat reżyserski i teczka
+              </h3>
+              <p class="text-sm text-graphiteSoft mb-6 leading-relaxed">
+                Kompleksowe przygotowanie merytoryczne i praktyczne pod kątem egzaminów wstępnych na kierunek animacji (PWSFTviT, ASP).
+              </p>
+
+              <ul class="space-y-3.5 text-sm text-graphite mb-6">
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-vermilion/15 text-vermilion flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">1</span>
+                  <span><strong>Storytelling bez słów:</strong> 12 zasad animacji, aktorstwo w rysunku oraz etiuda opowiedziana za pomocą <em>bouncing ball</em>.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-vermilion/15 text-vermilion flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">2</span>
+                  <span><strong>Krótka etiuda animowana:</strong> od pomysłu, przez storyboard i animatik, po gotowy film wg scenariusza kandydata.</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-vermilion/15 text-vermilion flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">3</span>
+                  <span><strong>Opieka nad teczką / portfolio:</strong> przegląd dotychczasowych prac, selekcja, korekty rysunkowe i spójna prezentacja przed komisją.</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="pt-5 border-t border-graphite/10">
+              <p class="text-xs text-graphiteSoft mb-4">
+                <strong class="text-graphite">Cel:</strong> Świadomy warsztat filmowy, autorska etiuda i dopracowana teczka egzaminacyjna.
+              </p>
+              <a href="#kontakt" data-select-group="Kandydaci na studia (Łódź / ASP)" class="select-program-btn block w-full text-center py-2.5 px-4 rounded-xl bg-vermilion hover:bg-vermilionDark text-white text-sm font-semibold transition-colors">
+                Umów konsultację teczki
+              </a>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. JAK WYGLĄDAJĄ ZAJĘCIA (PROCES I LOGISTYKA) ==================== -->
+    <section id="jak-wygladaja" class="py-16 sm:py-24 bg-paperDark/60 border-y border-graphite/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="text-xs font-bold uppercase tracking-widest text-sketchBlue block mb-2">Organizacja i warsztat</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-graphite">
+            Jak pracujemy podczas spotkania?
+          </h2>
+          <p class="mt-3 text-graphiteSoft">
+            Stawiam na tradycyjne rzemiosło połączone z nowoczesnymi narzędziami studyjnymi. Każde spotkanie trwa pełne <strong>90 minut</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          
+          <div class="bg-paper rounded-2xl p-6 sm:p-7 border border-graphite/15">
+            <div class="w-11 h-11 rounded-xl bg-white border border-graphite/15 flex items-center justify-center font-serif font-bold text-lg text-vermilion mb-4 shadow-xs">
+              01
+            </div>
+            <h3 class="font-serif text-xl font-bold mb-2">Od papieru do tabletu</h3>
+            <p class="text-sm text-graphiteSoft leading-relaxed">
+              Zaczynamy od klasycznego ołówka, papieru i podświetlanego stołu animatorskiego, aby poczuć fizyczność linii. Następnie przenosimy warsztat do środowiska cyfrowego (Toon Boom Harmony, Photoshop).
+            </p>
+          </div>
+
+          <div class="bg-paper rounded-2xl p-6 sm:p-7 border border-graphite/15">
+            <div class="w-11 h-11 rounded-xl bg-white border border-graphite/15 flex items-center justify-center font-serif font-bold text-lg text-sketchBlue mb-4 shadow-xs">
+              02
+            </div>
+            <h3 class="font-serif text-xl font-bold mb-2">100% uwagi (tryb 1 na 1)</h3>
+            <p class="text-sm text-graphiteSoft leading-relaxed">
+              Zajęcia prowadzę indywidualnie. Dzięki temu na bieżąco korygujemy rysunek, analizujemy ruch klatka po klatce i dostosowujemy tempo do Twoich predyspozycji — bez czekania w kolejce jak na kursach grupowych.
+            </p>
+          </div>
+
+          <div class="bg-paper rounded-2xl p-6 sm:p-7 border border-graphite/15">
+            <div class="w-11 h-11 rounded-xl bg-white border border-graphite/15 flex items-center justify-center font-serif font-bold text-lg text-graphite mb-4 shadow-xs">
+              03
+            </div>
+            <h3 class="font-serif text-xl font-bold mb-2">Pracownia w Gdańsku lub dojazd</h3>
+            <p class="text-sm text-graphiteSoft leading-relaxed">
+              Spotykamy się w mojej pracowni w Gdańsku (gdzie zapewniam profesjonalny tablet ekranowy i materiały) lub dojeżdżam bezpośrednio do domu ucznia na terenie Gdańska.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. O PROWADZĄCYM ==================== -->
+    <section id="o-mnie" class="py-16 sm:py-24 bg-paper">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl border-2 border-graphite p-6 sm:p-10 lg:p-12 shadow-sketch">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            
+            <!-- Lewa strona: Graficzna wizytówka / Szkicownik prowadzącego -->
+            <div class="lg:col-span-5">
+              <div class="rounded-2xl bg-paper animator-grid border border-graphite/20 p-6 sm:p-8 text-center relative">
+                <!-- Stylizowany autoportret / emblemat animatora w SVG -->
+                <div class="w-32 h-32 mx-auto rounded-full bg-white border-2 border-graphite flex items-center justify-center shadow-sketch-blue mb-5 overflow-hidden">
+                  <svg class="w-24 h-24 text-graphite" viewBox="0 0 100 100" fill="none">
+                    <!-- Stylizowany szkic animatora przy pracy -->
+                    <circle cx="50" cy="36" r="16" stroke="#1E1E1E" stroke-width="2.5"/>
+                    <!-- Okulary / spojrzenie -->
+                    <path d="M41 35h7M52 35h7" stroke="#1E1E1E" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Uśmiech -->
+                    <path d="M45 43c2.5 2.5 7.5 2.5 10 0" stroke="#D94E34" stroke-width="2.2" stroke-linecap="round"/>
+                    <!-- Ramiona i szkicownik -->
+                    <path d="M24 84c2-15 12-23 26-23s24 8 26 23" stroke="#1E1E1E" stroke-width="2.5" stroke-linecap="round"/>
+                    <!-- Ołówek w dłoni -->
+                    <path d="M64 68l16-16 4 4-16 16-6 2 2-6z" fill="#F9F7F2" stroke="#6BA4D9" stroke-width="2"/>
+                  </svg>
+                </div>
+
+                <h3 class="font-serif text-2xl font-bold text-graphite">Mateusz Ciompallini</h3>
+                <p class="text-sm font-medium text-vermilion mt-1">Animator 2D • Ilustrator • Absolwent PWSFTviT</p>
+
+                <div class="mt-5 flex flex-wrap justify-center gap-1.5 text-xs font-medium text-graphiteSoft">
+                  <span class="px-2.5 py-1 rounded-md bg-white border border-graphite/15">Toon Boom Harmony</span>
+                  <span class="px-2.5 py-1 rounded-md bg-white border border-graphite/15">Cel Animation</span>
+                  <span class="px-2.5 py-1 rounded-md bg-white border border-graphite/15">Photoshop</span>
+                  <span class="px-2.5 py-1 rounded-md bg-white border border-graphite/15">After Effects</span>
+                  <span class="px-2.5 py-1 rounded-md bg-white border border-graphite/15">Blender</span>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-graphite/10 flex flex-col sm:flex-row justify-center gap-3 text-xs font-semibold">
+                  <a href="https://www.matteociompallini.com/works" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-graphite text-white hover:bg-vermilion transition-colors">
+                    matteociompallini.com ↗
+                  </a>
+                  <a href="https://www.behance.net/ciompallini" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-white border border-graphite/20 text-graphite hover:bg-paperDark transition-colors">
+                    Behance ↗
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- Prawa strona: Bio i doświadczenie -->
+            <div class="lg:col-span-7 space-y-5">
+              <span class="text-xs font-bold uppercase tracking-widest text-vermilion block">O prowadzącym</span>
+              <h2 class="font-serif text-3xl sm:text-4xl font-bold text-graphite leading-tight">
+                Od łódzkiej Filmówki do gdańskiej pracowni animacji
+              </h2>
+              
+              <p class="text-graphiteSoft leading-relaxed">
+                Cześć! Nazywam się Mateusz (w świecie animacji działam jako <strong>Matteo Ciompallini</strong>). Jestem absolwentem <strong>Państwowej Wyższej Szkoły Filmowej, Telewizyjnej i Teatralnej w Łodzi</strong>, gdzie ukończyłem kierunek filmu animowanego na wydziale operatorskim.
+              </p>
+
+              <p class="text-graphiteSoft leading-relaxed">
+                Od ponad <strong>12 lat zawodowo zajmuję się animacją 2D oraz ilustracją</strong>. Tworzyłem animacje do seriali, filmów krótkometrażowych, teledysków oraz przerywników filmowych do gier wideo, a także ilustruję książki dla dzieci. Specjalizuję się w tradycyjnej animacji rysunkowej (<em>cel animation</em>), technice <em>cut-out</em> oraz formach mieszanych (<em>mixed media</em>).
+              </p>
+
+              <p class="text-graphiteSoft leading-relaxed">
+                W swojej gdańskiej pracowni dzielę się tym, czego sam nauczyłem się na studiach i przy międzynarodowych produkcjach — bez sztywnej akademickiej nudy, za to z ogromnym naciskiem na obserwację ruchu, opowiadanie obrazem i radość z rysowania.
+              </p>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. CENNIK ==================== -->
+    <section id="cennik" class="py-16 sm:py-24 bg-paperDark/50 border-t border-graphite/10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="text-xs font-bold uppercase tracking-widest text-vermilion block mb-2">Przejrzyste zasady</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-graphite">
+            Cennik spotkań indywidualnych
+          </h2>
+          <p class="mt-3 text-graphiteSoft">
+            Wszystkie zajęcia trwają pełne <strong>90 minut (1,5 godziny zegarowej)</strong> i odbywają się w formule 1 na 1.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          
+          <!-- Cena 1: Dzieci -->
+          <div class="bg-white rounded-2xl border border-graphite/15 p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sketchBlue">Dzieci (8–12 lat)</span>
+              <h3 class="font-serif text-xl font-bold mt-1 mb-4">Pierwsze kroki w animacji</h3>
+              <div class="my-5 pb-5 border-b border-graphite/10">
+                <span class="font-serif text-3xl sm:text-4xl font-bold text-graphite">120 – 140 zł</span>
+                <span class="text-xs text-graphiteSoft block mt-1">netto / spotkanie 90 min (w pracowni)</span>
+              </div>
+              <ul class="space-y-2.5 text-sm text-graphiteSoft">
+                <li>✓ Zajęcia indywidualne 1 na 1</li>
+                <li>✓ Wszystkie materiały plastyczne i papier w cenie</li>
+                <li>✓ Nauka przez zabawę: flipbooki, bouncing ball, własne postacie</li>
+              </ul>
+            </div>
+            <a href="#kontakt" data-select-group="Dzieci (8-12 lat)" class="select-program-btn mt-8 block w-full text-center py-2.5 px-4 rounded-xl bg-paper hover:bg-paperDark border border-graphite/20 text-sm font-semibold text-graphite transition-colors">
+              Zarezerwuj termin
+            </a>
+          </div>
+
+          <!-- Cena 2: Młodzież -->
+          <div class="bg-white rounded-2xl border border-graphite/15 p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-graphiteSoft">Młodzież (13–17 lat)</span>
+              <h3 class="font-serif text-xl font-bold mt-1 mb-4">Warsztat ruchu i postaci</h3>
+              <div class="my-5 pb-5 border-b border-graphite/10">
+                <span class="font-serif text-3xl sm:text-4xl font-bold text-graphite">140 – 160 zł</span>
+                <span class="text-xs text-graphiteSoft block mt-1">netto / spotkanie 90 min (w pracowni)</span>
+              </div>
+              <ul class="space-y-2.5 text-sm text-graphiteSoft">
+                <li>✓ Praca na papierze oraz tablecie graficznym</li>
+                <li>✓ Projektowanie postaci i cykle animacji 2D</li>
+                <li>✓ Wprowadzenie do Toon Boom Harmony / Photoshop</li>
+              </ul>
+            </div>
+            <a href="#kontakt" data-select-group="Młodzież (13-17 lat)" class="select-program-btn mt-8 block w-full text-center py-2.5 px-4 rounded-xl bg-paper hover:bg-paperDark border border-graphite/20 text-sm font-semibold text-graphite transition-colors">
+              Zarezerwuj termin
+            </a>
+          </div>
+
+          <!-- Cena 3: Kandydaci na studia -->
+          <div class="bg-white rounded-2xl border-2 border-graphite p-6 sm:p-8 shadow-sketch flex flex-col justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-vermilion">Kandydaci na studia</span>
+              <h3 class="font-serif text-xl font-bold mt-1 mb-4">Filmówka w Łodzi / ASP</h3>
+              <div class="my-5 pb-5 border-b border-graphite/10">
+                <span class="font-serif text-3xl sm:text-4xl font-bold text-graphite">160 – 180 zł</span>
+                <span class="text-xs text-graphiteSoft block mt-1">netto / spotkanie 90 min (w pracowni)</span>
+              </div>
+              <ul class="space-y-2.5 text-sm text-graphiteSoft">
+                <li>✓ Storyboard, animatik i realizacja krótkiej etiudy</li>
+                <li>✓ Konsultacje, selekcja i korekta teczki egzaminacyjnej</li>
+                <li>✓ Symulacja zadań i rozmowy kwalifikacyjnej</li>
+              </ul>
+            </div>
+            <a href="#kontakt" data-select-group="Kandydaci na studia (Łódź / ASP)" class="select-program-btn mt-8 block w-full text-center py-2.5 px-4 rounded-xl bg-vermilion hover:bg-vermilionDark text-white text-sm font-semibold transition-colors">
+              Umów konsultację
+            </a>
+          </div>
+
+        </div>
+
+        <!-- Informacje dodatkowe pod cennikiem -->
+        <div class="mt-10 bg-white/80 rounded-2xl border border-graphite/10 p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-sm text-graphiteSoft">
+          <div class="space-y-1">
+            <p><strong class="text-graphite">Dojazd do ucznia na terenie Gdańska:</strong> +25 zł do spotkania.</p>
+            <p><strong class="text-graphite">Pakiet miesięczny (4 spotkania opłacone z góry):</strong> zniżka 10% na cały cykl.</p>
+          </div>
+          <div class="text-xs bg-paper px-3.5 py-2 rounded-xl border border-graphite/10 shrink-0">
+            Wystawiam fakturę (jednoosobowa działalność gospodarcza).
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== 7. FAQ (CZĘSTO ZADAWANE PYTANIA) ==================== -->
+    <section id="faq" class="py-16 sm:py-24 bg-paper border-t border-graphite/10">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="text-center mb-12">
+          <span class="text-xs font-bold uppercase tracking-widest text-sketchBlue block mb-2">Wątpliwości przed startem</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-graphite">
+            Najczęstsze pytania
+          </h2>
+        </div>
+
+        <div class="space-y-4">
+          
+          <details class="group bg-white rounded-2xl border border-graphite/15 p-5 sm:p-6" open>
+            <summary class="flex items-center justify-between cursor-pointer font-serif font-bold text-lg text-graphite">
+              <span>Czy muszę posiadać własny tablet graficzny lub komputer?</span>
+              <span class="faq-icon ml-4 w-7 h-7 rounded-full bg-paper flex items-center justify-center text-vermilion transition-transform duration-200 shrink-0">+</span>
+            </summary>
+            <p class="mt-3 text-sm sm:text-base text-graphiteSoft leading-relaxed">
+              Nie, na start nie musisz nic kupować. W mojej pracowni w Gdańsku zapewniam wszystkie materiały papierowe, podświetlany stół oraz stanowisko z tabletem ekranowym i profesjonalnym oprogramowaniem (Toon Boom Harmony, Photoshop). Jeśli natomiast masz własny tablet (np. iPad z Procreate/ToonSquid lub Wacom), chętnie nauczę Cię pracować bezpośrednio na Twoim sprzęcie.
+            </p>
+          </details>
+
+          <details class="group bg-white rounded-2xl border border-graphite/15 p-5 sm:p-6">
+            <summary class="flex items-center justify-between cursor-pointer font-serif font-bold text-lg text-graphite">
+              <span>Nie umiem jeszcze dobrze rysować – czy mogę zacząć naukę animacji?</span>
+              <span class="faq-icon ml-4 w-7 h-7 rounded-full bg-paper flex items-center justify-center text-vermilion transition-transform duration-200 shrink-0">+</span>
+            </summary>
+            <p class="mt-3 text-sm sm:text-base text-graphiteSoft leading-relaxed">
+              Zdecydowanie tak! Animacja to przede wszystkim sztuka ruchu, rytmu i opowiadania historii, a nie hiperrealistycznego kopiowania natury. Dlatego zaczynamy od prostych brył (takich jak <em>bouncing ball</em>), które uczą konstruowania formy w przestrzeni i jednocześnie błyskawicznie poprawiają pewność kreski.
+            </p>
+          </details>
+
+          <details class="group bg-white rounded-2xl border border-graphite/15 p-5 sm:p-6">
+            <summary class="flex items-center justify-between cursor-pointer font-serif font-bold text-lg text-graphite">
+              <span>Jak wygląda przygotowanie teczki na Szkołę Filmową w Łodzi lub ASP?</span>
+              <span class="faq-icon ml-4 w-7 h-7 rounded-full bg-paper flex items-center justify-center text-vermilion transition-transform duration-200 shrink-0">+</span>
+            </summary>
+            <p class="mt-3 text-sm sm:text-base text-graphiteSoft leading-relaxed">
+              Komisje egzaminacyjne na kierunku animacji szukają przede wszystkim wrażliwości na ruch, umiejętności budowania narracji (storyboardy, krótkie formy filmowe) oraz autentyczności w szkicownikach. Wspólnie analizujemy Twoje obecne prace, uzupełniamy braki (np. o scenorysy, studia ruchu postaci czy krótką autorską etiudę) i układamy teczkę tak, aby opowiadała o Tobie jako przyszłym twórcy.
+            </p>
+          </details>
+
+          <details class="group bg-white rounded-2xl border border-graphite/15 p-5 sm:p-6">
+            <summary class="flex items-center justify-between cursor-pointer font-serif font-bold text-lg text-graphite">
+              <span>Ile spotkań potrzeba, aby stworzyć pierwszą krótką etiudę?</span>
+              <span class="faq-icon ml-4 w-7 h-7 rounded-full bg-paper flex items-center justify-center text-vermilion transition-transform duration-200 shrink-0">+</span>
+            </summary>
+            <p class="mt-3 text-sm sm:text-base text-graphiteSoft leading-relaxed">
+              Prostą, ale pełną fabularnie etiudę opartą na <em>bouncing ball</em> (z początkiem, konfliktem i puentą) jesteśmy w stanie zaprojektować i zanimować w ciągu <strong>3–4 spotkań</strong>. Z kolei autorska etiuda z animacją postaci, storyboardem i udźwiękowieniem to zazwyczaj proces na <strong>8–12 spotkań</strong> (przy regularnej pracy własnej pomiędzy zajęciami).
+            </p>
+          </details>
+
+          <details class="group bg-white rounded-2xl border border-graphite/15 p-5 sm:p-6">
+            <summary class="flex items-center justify-between cursor-pointer font-serif font-bold text-lg text-graphite">
+              <span>Czy możliwa jest nauka w trybie online?</span>
+              <span class="faq-icon ml-4 w-7 h-7 rounded-full bg-paper flex items-center justify-center text-vermilion transition-transform duration-200 shrink-0">+</span>
+            </summary>
+            <p class="mt-3 text-sm sm:text-base text-graphiteSoft leading-relaxed">
+              Moim głównym i ulubionym trybem pracy są zajęcia stacjonarne w Gdańsku (w pracowni lub z dojazdem), ponieważ bezpośredni kontakt przy kartce daje najlepsze efekty. Jeśli jednak mieszkasz poza Trójmiastem i zależy Ci na konsultacjach teczki lub pracy na tablecie graficznym — napisz, a ustalimy formułę spotkań online.
+            </p>
+          </details>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. KONTAKT I ZAPISY ==================== -->
+    <section id="kontakt" class="py-16 sm:py-24 animator-grid border-t border-graphite/10">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          
+          <!-- Lewa kolumna: Informacje bezpośrednie -->
+          <div class="lg:col-span-5 space-y-6">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-vermilion block mb-2">Zapisy i konsultacje</span>
+              <h2 class="font-serif text-3xl sm:text-4xl font-bold text-graphite">
+                Umówmy się na pierwsze spotkanie
+              </h2>
+              <p class="mt-3 text-graphiteSoft leading-relaxed">
+                Opowiedz krótko, dla kogo szukasz zajęć i jakie masz cele. Odpowiem w ciągu 24 godzin, aby zaproponować wolne terminy w Gdańsku.
+              </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-graphite/15 p-5 space-y-4 text-sm">
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-lg bg-sketchBlueLight text-sketchBlue flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                </span>
+                <div>
+                  <strong class="block text-graphite">Lokalizacja zajęć</strong>
+                  <span class="text-graphiteSoft">Pracownia w Gdańsku lub dojazd do domu ucznia (cały Gdańsk)</span>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-lg bg-vermilion/10 text-vermilion flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                  </svg>
+                </span>
+                <div>
+                  <strong class="block text-graphite">E-mail bezpośredni</strong>
+                  <!-- Możesz tu podmienić docelowy adres e-mail na swój własny -->
+                  <a href="mailto:kontakt@matteociompallini.com" class="text-graphiteSoft hover:text-vermilion underline decoration-graphite/30">
+                    kontakt@matteociompallini.com
+                  </a>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-lg bg-paperDark text-graphite flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/>
+                  </svg>
+                </span>
+                <div>
+                  <strong class="block text-graphite">Portfolio realizacyjne</strong>
+                  <a href="https://www.matteociompallini.com/works" target="_blank" rel="noopener noreferrer" class="text-graphiteSoft hover:text-vermilion underline decoration-graphite/30">
+                    www.matteociompallini.com/works
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prawa kolumna: Interaktywny Formularz Zgłoszeniowy -->
+          <div class="lg:col-span-7">
+            <form id="contact-form" class="bg-white rounded-3xl border-2 border-graphite p-6 sm:p-8 shadow-sketch space-y-5" novalidate>
+              
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="sender-name" class="block text-xs font-bold uppercase tracking-wider text-graphite mb-1.5">
+                    Imię (lub imię rodzica) *
+                  </label>
+                  <input type="text" id="sender-name" name="name" required placeholder="np. Anna Kowalska"
+                    class="w-full px-4 py-3 rounded-xl bg-paper border border-graphite/20 text-sm text-graphite focus:outline-none focus:border-vermilion focus:bg-white transition-colors" />
+                </div>
+
+                <div>
+                  <label for="sender-contact" class="block text-xs font-bold uppercase tracking-wider text-graphite mb-1.5">
+                    E-mail lub telefon *
+                  </label>
+                  <input type="text" id="sender-contact" name="contact" required placeholder="np. anna@email.pl / 500 000 000"
+                    class="w-full px-4 py-3 rounded-xl bg-paper border border-graphite/20 text-sm text-graphite focus:outline-none focus:border-vermilion focus:bg-white transition-colors" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="age-group" class="block text-xs font-bold uppercase tracking-wider text-graphite mb-1.5">
+                    Ścieżka kursu
+                  </label>
+                  <select id="age-group" name="group"
+                    class="w-full px-4 py-3 rounded-xl bg-paper border border-graphite/20 text-sm text-graphite focus:outline-none focus:border-vermilion focus:bg-white transition-colors">
+                    <option value="Dzieci (8-12 lat)">Dzieci (8–12 lat)</option>
+                    <option value="Młodzież (13-17 lat)">Młodzież (13–17 lat)</option>
+                    <option value="Kandydaci na studia (Łódź / ASP)">Kandydaci na studia (Łódź / ASP)</option>
+                    <option value="Dorośli hobbystycznie">Dorośli (hobbystycznie)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="location-pref" class="block text-xs font-bold uppercase tracking-wider text-graphite mb-1.5">
+                    Preferowane miejsce
+                  </label>
+                  <select id="location-pref" name="location"
+                    class="w-full px-4 py-3 rounded-xl bg-paper border border-graphite/20 text-sm text-graphite focus:outline-none focus:border-vermilion focus:bg-white transition-colors">
+                    <option value="Pracownia w Gdańsku">Pracownia w Gdańsku</option>
+                    <option value="Dojazd do domu (Gdańsk)">Dojazd do domu ucznia (Gdańsk)</option>
+                    <option value="Konsultacje online">Konsultacje online</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="message-body" class="block text-xs font-bold uppercase tracking-wider text-graphite mb-1.5">
+                  Wiadomość / cel zajęć
+                </label>
+                <textarea id="message-body" name="message" rows="4" placeholder="Napisz kilka słów o dotychczasowym doświadczeniu z rysunkiem, preferowanych dniach tygodnia lub egzaminach, do których się przygotowujesz..."
+                  class="w-full px-4 py-3 rounded-xl bg-paper border border-graphite/20 text-sm text-graphite focus:outline-none focus:border-vermilion focus:bg-white transition-colors"></textarea>
+              </div>
+
+              <!-- Komunikat walidacji / błędu -->
+              <div id="form-error" class="hidden p-3.5 rounded-xl bg-vermilion/10 border border-vermilion text-xs font-medium text-vermilionDark">
+                Uzupełnij proszę swoje imię oraz dane kontaktowe (e-mail lub numer telefonu).
+              </div>
+
+              <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-vermilion hover:bg-vermilionDark text-white font-semibold text-base shadow-sketch transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none">
+                Przygotuj zgłoszenie na zajęcia
+              </button>
+
+              <!-- Ekran potwierdzenia po wysłaniu formularza (działa nawet na statycznym hostingu bez backendu) -->
+              <div id="form-success" class="hidden p-5 rounded-2xl bg-sketchBlueLight border border-sketchBlue space-y-3">
+                <div class="flex items-center gap-2 text-graphite font-bold text-sm">
+                  <span class="w-6 h-6 rounded-full bg-sketchBlue text-white flex items-center justify-center text-xs">✓</span>
+                  Zgłoszenie jest gotowe do wysłania!
+                </div>
+                <p class="text-xs text-graphiteSoft leading-relaxed">
+                  Ponieważ strona działa w lekkiej wersji statycznej, możesz teraz jednym kliknięciem otworzyć swój program pocztowy z uzupełnioną treścią lub skopiować gotową wiadomość:
+                </p>
+                <div class="flex flex-wrap gap-2.5 pt-1">
+                  <a id="mailto-trigger" href="#" class="inline-flex items-center px-4 py-2 rounded-xl bg-graphite text-white text-xs font-semibold hover:bg-vermilion transition-colors">
+                    Otwórz w programie pocztowym ↗
+                  </a>
+                  <button id="copy-summary-btn" type="button" class="inline-flex items-center px-4 py-2 rounded-xl bg-white border border-graphite/20 text-graphite text-xs font-semibold hover:bg-paper transition-colors">
+                    Skopiuj treść wiadomości
+                  </button>
+                </div>
+                <p id="copy-feedback" class="hidden text-xs font-semibold text-vermilion">
+                  Skopiowano treść zgłoszenia do schowka!
+                </p>
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STOPKA ==================== -->
+  <footer class="bg-graphite text-paper/80 py-10 border-t border-graphite">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div>
+        <span class="font-serif font-bold text-white text-base">Pracownia Animacji 2D — Matteo Ciompallini</span>
+        <span class="block text-paper/60 mt-0.5">Warsztaty klasycznej animacji rysunkowej i przygotowanie na ASP / PWSFTviT • Gdańsk</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <a href="https://www.matteociompallini.com/works" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Portfolio</a>
+        <a href="https://www.behance.net/ciompallini" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Behance</a>
+        <a href="#top" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;" class="hover:text-white transition-colors">Do góry ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== SKRYPTY JS (INTERAKCJE + FORMULARZ) ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      
+      // 1. MENU MOBILNE
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      const mobileLinks = document.querySelectorAll('.mobile-link');
+
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      mobileLinks.forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+        });
+      });
+
+      // 2. AUTOMATYCZNY WYBÓR GRUPY W FORMULARZU PO KLIKNIĘCIU KARTY PROGRAMU/CENNIKA
+      const programButtons = document.querySelectorAll('.select-program-btn');
+      const ageGroupSelect = document.getElementById('age-group');
+
+      programButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const selectedGroup = btn.getAttribute('data-select-group');
+          if (selectedGroup && ageGroupSelect) {
+            ageGroupSelect.value = selectedGroup;
+          }
+        });
+      });
+
+      // 3. OBSŁUGA FORMULARZA KONTAKTOWEGO (WALIDACJA + MAILTO + KOPIOWANIE DO SCHOWKA)
+      const contactForm = document.getElementById('contact-form');
+      const formError = document.getElementById('form-error');
+      const formSuccess = document.getElementById('form-success');
+      const mailtoTrigger = document.getElementById('mailto-trigger');
+      const copySummaryBtn = document.getElementById('copy-summary-btn');
+      const copyFeedback = document.getElementById('copy-feedback');
+
+      let preparedMessageText = '';
+
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const name = document.getElementById('sender-name').value.trim();
+        const contact = document.getElementById('sender-contact').value.trim();
+        const group = document.getElementById('age-group').value;
+        const location = document.getElementById('location-pref').value;
+        const msg = document.getElementById('message-body').value.trim();
+
+        if (!name || !contact) {
+          formError.classList.remove('hidden');
+          formSuccess.classList.add('hidden');
+          return;
+        }
+
+        formError.classList.add('hidden');
+        copyFeedback.classList.add('hidden');
+
+        const subject = `Zapisy na kurs animacji 2D (${group}) – ${name}`;
+        preparedMessageText = [
+          `Cześć Mateusz,`,
+          ``,
+          `Chciałbym/Chciałabym zapytać o zajęcia z animacji 2D w Gdańsku:`,
+          `• Imię: ${name}`,
+          `• Kontakt zwrotny: ${contact}`,
+          `• Wybrana ścieżka: ${group}`,
+          `• Preferowane miejsce: ${location}`,
+          msg ? `\nDodatkowa wiadomość:\n${msg}` : ''
+        ].join('\n');
+
+        mailtoTrigger.href = `mailto:kontakt@matteociompallini.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(preparedMessageText)}`;
+        formSuccess.classList.remove('hidden');
+      });
+
+      copySummaryBtn.addEventListener('click', () => {
+        if (!preparedMessageText) return;
+        const tempTextarea = document.createElement('textarea');
+        tempTextarea.value = preparedMessageText;
+        document.body.appendChild(tempTextarea);
+        tempTextarea.select();
+        try {
+          document.execCommand('copy');
+          copyFeedback.classList.remove('hidden');
+        } catch (err) {
+          copyFeedback.textContent = 'Zaznacz i skopiuj treść ręcznie z programu pocztowego.';
+          copyFeedback.classList.remove('hidden');
+        }
+        document.body.removeChild(tempTextarea);
+      });
+
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ferie Zimowe 2027 — Warsztaty Animacji 2D | ANiMATi Gdańsk</title>
+  <meta name="description" content="Oferta specjalna na ferie zimowe 2027 w Trójmieście: indywidualne warsztaty animacji 2D i rysunku w pracowni w Gdańsku lub z dojazdem. Prowadzący: Matteo Ciompallini." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400;1,9..40,600&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..40,400&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --surface-soft: #eef3f1;
+      --ink: #1b1d1c;
+      --muted: #555b58;
+      --line: #1b1d1c;
+      --line-soft: rgba(27, 29, 28, 0.14);
+      --accent: #2c7768;
+      --accent-dark: #215c50;
+      --accent-soft: rgba(44, 119, 104, 0.11);
+      --radius: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      font-weight: 400;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 3px;
+      background: var(--accent);
+      z-index: 60;
+      transition: width 0.08s linear;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(247, 246, 242, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 78px;
+      gap: 20px;
+    }
+
+    .brand {
+      text-decoration: none;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-gif {
+      display: block;
+      height: 44px;
+      width: auto;
+      max-width: 185px;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    .brand-sub {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+    }
+
+    .nav-link {
+      position: relative;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 500;
+      padding: 4px 0;
+      overflow: hidden;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 1.5px;
+      background: var(--accent);
+      transform: translateX(-102%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+    }
+
+    .nav-link:hover::after {
+      transform: translateX(0);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      border: 1.5px solid var(--line);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      cursor: pointer;
+      background: transparent;
+      color: var(--ink);
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .oval-cta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 30px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      transition: color 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .oval-cta svg {
+      position: absolute;
+      inset: -5px -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 10px);
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .oval-cta .sketch-loop {
+      stroke: var(--accent);
+      stroke-width: 2.15;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: transparent;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.2s ease, stroke-width 0.2s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .oval-cta:hover {
+      color: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .oval-cta:hover .sketch-loop {
+      transform: scale(1.04, 0.97) rotate(-1.4deg);
+      stroke: var(--accent-dark);
+      stroke-width: 2.55;
+    }
+
+    .peg-sheet {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 5px 5px 0 var(--line);
+      overflow: hidden;
+    }
+
+    .peg-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 16px;
+      background: var(--surface-soft);
+      border-bottom: 1.5px solid var(--line);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .peg-bar strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .peg-holes {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .peg-slot {
+      width: 18px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+    }
+
+    .peg-pin {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1.5px solid var(--line);
+    }
+
+    .peg-body {
+      padding: 24px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .scroll-progress, .nav-link::after, .oval-cta .sketch-loop {
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    h1, h2, h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      line-height: 1.12;
+      margin: 0;
+      letter-spacing: -0.025em;
+      font-weight: 600;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 4.8vw, 3.7rem);
+      max-width: 20ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    h2 {
+      font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    }
+
+    h3 {
+      font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+    }
+
+    section {
+      padding: 76px 0;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-weight: 700;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .winter-hero {
+      padding: 60px 0 72px;
+    }
+
+    .winter-hero-top {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .winter-lead {
+      max-width: 64ch;
+      margin: 18px auto 26px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .winter-banner-card .peg-body.is-green {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 0.6fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .winter-banner-card h2 {
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .winter-banner-card p {
+      color: rgba(255, 255, 255, 0.94);
+      font-size: 1.08rem;
+      margin: 0;
+    }
+
+    .winter-dates-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      border-radius: 12px;
+      padding: 18px;
+      color: #ffffff;
+      font-size: 0.92rem;
+    }
+
+    .winter-dates-pill strong {
+      display: block;
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.25rem;
+      margin-bottom: 6px;
+    }
+
+    .sec-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+
+    .sec-header p {
+      max-width: 46ch;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .day-tag {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .day-list {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .day-list li {
+      padding: 7px 0;
+      border-top: 1px dashed var(--line-soft);
+    }
+
+    .day-list li:first-child {
+      border-top: 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .price-val {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 12px 0 4px;
+    }
+
+    .price-sub {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .price-perks {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 22px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .price-perks li {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line-soft);
+    }
+
+    .cta-box {
+      padding: 76px 0 44px;
+      border-bottom: 0;
+    }
+
+    .cta-box-inner {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 6px 6px 0 var(--line);
+      padding: 36px 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .cta-box-inner p {
+      max-width: 52ch;
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+    footer {
+      margin-top: 56px;
+      padding: 28px 0 40px;
+      border-top: 1px solid var(--line-soft);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links a {
+      color: var(--ink);
+      text-decoration: none;
+      margin-left: 20px;
+      font-weight: 500;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: transparent;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+      .schedule-grid,
+      .grid-3,
+      .winter-banner-card .peg-body.is-green {
+        grid-template-columns: 1fr;
+      }
+
+      .menu-toggle {
+        display: inline-block;
+      }
+
+      nav {
+        display: none;
+        position: absolute;
+        top: 78px;
+        left: 0;
+        right: 0;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line-soft);
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px 24px 24px;
+        gap: 14px;
+      }
+
+      nav.open {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand-logo-gif {
+        height: 36px;
+        max-width: 145px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="ANiMATi — powrót na stronę główną">
+        <!-- Umieść plik RENDER_ANIMATI_LOGO_00123.png w tym samym katalogu co ferie-2027.html -->
+        <img
+          src="RENDER_ANIMATI_LOGO_00123.png"
+          onerror="this.onerror=null;this.src='https://drive.google.com/thumbnail?id=1EFeozWw4nhpfkvQtaKqlBXVOYIcByV5D&sz=w400';"
+          alt="ANiMATi logo"
+          class="brand-logo-gif"
+        />
+        <span class="brand-sub">Matteo Ciompallini • Gdańsk</span>
+      </a>
+
+      <button type="button" class="menu-toggle" id="menu-btn" aria-expanded="false">Menu</button>
+
+      <nav id="main-nav">
+        <a href="index.html#programy" class="nav-link">Programy</a>
+        <a href="#harmonogram" class="nav-link">Harmonogram</a>
+        <a href="#cennik-ferie" class="nav-link">Cennik feryjny</a>
+        <a href="index.html#kontakt" class="btn btn-primary">Formularz zapisów</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- NAGŁÓWEK OFERTY FERYJNEJ -->
+    <section class="winter-hero">
+      <div class="container">
+        <div class="winter-hero-top reveal">
+          <span class="eyebrow">Oferta specjalna • Ferie zimowe 2027 • Trójmiasto</span>
+          <h1>Zimowe warsztaty animacji 2D na papierze i stole animacyjnym.</h1>
+          <p class="winter-lead">
+            Szkielet programu feryjnego dla dzieci, młodzieży oraz kandydatów na studia w Gdańsku i całym Trójmieście. Uzupełnij poniższe daty, godziny i pakiety pod swój grafik ferii 2027.
+          </p>
+          <a href="index.html#kontakt?temat=Ferie+zimowe+2027" class="oval-cta">
+            <span>Przejdź do formularza zapisów</span>
+            <svg viewBox="0 0 280 78" preserveAspectRatio="none" aria-hidden="true">
+              <path class="sketch-loop" d="M 44,13 C 114,4 234,7 266,28 C 284,41 264,65 186,69 C 102,73 20,66 11,44 C 4,26 42,15 112,17" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="peg-sheet winter-banner-card reveal">
+          <div class="peg-bar">
+            <span><strong>FERIE 2027</strong> • TRÓJMIASTO</span>
+            <div class="peg-holes" aria-hidden="true">
+              <span class="peg-slot"></span>
+              <span class="peg-pin"></span>
+              <span class="peg-slot"></span>
+            </div>
+            <span>1 NA 1 • 90 MIN</span>
+          </div>
+          <div class="peg-body is-green">
+            <div>
+              <h2>Intensywna praca feryjna bez pośpiechu</h2>
+              <p>
+                Ferie to idealny moment, aby w ciągu kilku dni domknąć zabawę z <em>bouncing ball</em>, złożyć własny flipbook albo ruszyć do przodu z etiudą i teczką egzaminacyjną.
+              </p>
+            </div>
+            <div class="winter-dates-pill">
+              <strong>Terminy ferii 2027</strong>
+              <span>Wpisz dokładne daty turnusu pomorskiego oraz godziny okienek w pracowni lub z dojazdem.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HARMONOGRAM FERYJNY (SZKIELET DO DOSTOSOWANIA) -->
+    <section id="harmonogram">
+      <div class="container">
+        <div class="sec-header reveal">
+          <div>
+            <span class="eyebrow">Harmonogram feryjny</span>
+            <h2>Przykładowy układ 4 dni warsztatowych</h2>
+          </div>
+          <p>
+            Szkielet spotkań feryjnych — możesz realizować go jako cykl kilku dni pod rząd albo dopasować do indywidualnego grafiku w wybranym tygodniu ferii.
+          </p>
+        </div>
+
+        <div class="schedule-grid">
+          <div class="peg-sheet reveal">
+            <div class="peg-bar">
+              <span><strong>MODUŁ 01</strong> • OBECNY!</span>
+              <div class="peg-holes" aria-hidden="true"><span class="peg-slot"></span><span class="peg-pin"></span><span class="peg-slot"></span></div>
+              <span>DZIEŃ 1</span>
+            </div>
+            <div class="peg-body">
+              <span class="day-tag">Dzień 1 • Zbiórka</span>
+              <h3>Wprowadzenie do animacji <i>rachu-ciachu</i></h3>
+              <ul class="day-list">
+                <li><strong>Czas:</strong> 3 godziny</li>
+                <li><strong>Zakres:</strong> podstawowe informacje o animacji</li>
+                <li><strong>Efekt:</strong> teoria i zapał do wykonania zadania w okresie ferii!</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="peg-sheet reveal">
+            <div class="peg-bar">
+              <span><strong>MODUŁ 02</strong> • TAKA SYTUACJA!</span>
+              <div class="peg-holes" aria-hidden="true"><span class="peg-slot"></span><span class="peg-pin"></span><span class="peg-slot"></span></div>
+              <span>DZIEŃ 2</span>
+            </div>
+            <div class="peg-body">
+              <span class="day-tag">Dzień 2 • Planowanie & Rysowanie animowanej kartki z ferii </span>
+              <h3>Storyboard i klatki kluczowe</h3>
+              <ul class="day-list">
+                <li><strong>Czas:</strong> 3 godziny</li>
+                <li><strong>Zakres:</strong> rysujemy lecącą śnieżkę i / lub bałwana</li>
+                <li><strong>Efekt:</strong> mamy za sobą pierwszy etap produkcji animacji!</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="peg-sheet reveal">
+            <div class="peg-bar">
+              <span><strong>MODUŁ 03</strong> • TO SIĘ ANIMUJE!</span>
+              <div class="peg-holes" aria-hidden="true"><span class="peg-slot"></span><span class="peg-pin"></span><span class="peg-slot"></span></div>
+              <span>DZIEŃ 3</span>
+            </div>
+            <div class="peg-body">
+              <span class="day-tag">Dzień 3 • Lepienie, ubijanie, RZUT!</span>
+              <h3>Czyścimy klatki kluczowe i dodajemy kolejne fazy ruchu</h3>
+              <ul class="day-list">
+                <li><strong>Czas:</strong> 3 godziny</li>
+                <li><strong>Zakres:</strong> kontynuacja pracy nad kartką z ferii.</li>
+                <li><strong>Efekt:</strong> realizacja nabiera kształtu!</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="peg-sheet reveal">
+            <div class="peg-bar">
+              <span><strong>MODUŁ 04</strong> • GOTOWE!</span>
+              <div class="peg-holes" aria-hidden="true"><span class="peg-slot"></span><span class="peg-pin"></span><span class="peg-slot"></span></div>
+              <span>DZIEŃ 4</span>
+            </div>
+            <div class="peg-body">
+              <span class="day-tag">Dzień 4 • Poleciało!</span>
+              <h3>Korekta, montaż lub przegląd teczki</h3>
+              <ul class="day-list">
+                <li><strong>Czas:</strong> 3 godziny</li>
+                <li><strong>Zakres:</strong> czyścimy rysunki, składamy video i oglądamy animację.</li>
+                <li><strong>Efekt:</strong> montujemy wspólnie video w projekcie animowanej kartki i wysyłamy do bliskich!</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+<!-- CENNIK FERYJNY -->
+    <section id="cennik-ferie">
+      <div class="container">
+        <div class="sec-header reveal">
+          <div>
+            <span class="eyebrow">Cennik feryjny</span>
+            <h2>Indywidualny pakiet feryjny 2027</h2>
+          </div>
+          <p>
+            Program, liczbę spotkań (90 min) oraz tryb pracy (w pracowni w Gdańsku lub z dojazdem w Trójmieście) dopasowujemy do wieku i celu uczestnika.
+          </p>
+        </div>
+
+        <div class="peg-sheet reveal">
+          <div class="peg-bar">
+            <span><strong>PAKIET FERIE 2027</strong></span>
+            <div class="peg-holes" aria-hidden="true"><span class="peg-slot"></span><span class="peg-pin"></span><span class="peg-slot"></span></div>
+            <span>1 NA 1 • 90 MIN</span>
+          </div>
+          <div class="peg-body">
+            <span class="day-tag">Ferie zimowe 2027 • Gdańsk i Trójmiasto</span>
+            <h3>Pakiet indywidualny — dopasowany do uczestnika</h3>
+            <div class="price-val">Wycena indywidualna</div>
+            <div class="price-sub">zależnie od liczby spotkań (90 min), grupy i lokalizacji</div>
+            <ul class="price-perks">
+              <li><strong>Dla dzieci (8–12 lat):</strong> flipbooki, bouncing ball i własne postacie (materiały w cenie)</li>
+              <li><strong>Dla młodzieży (13–17 lat):</strong> ruch postaci, praca na papierze lub tablecie (Toon Boom / Photoshop)</li>
+              <li><strong>Dla kandydatów na studia:</strong> storyboard, etiuda, selekcja i korekta teczki (Łódź / ASP)</li>
+              <li><strong>Elastyczny terminarz:</strong> pracownia w Gdańsku lub dojazd po wcześniejszym ustaleniu</li>
+            </ul>
+            <a href="index.html#kontakt?temat=Indywidualny+pakiet+feryjny+2027" class="btn btn-primary" style="width:100%;">Przejdź do zapisów na ferie →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRZEKIEROWANIE DO FORMULARZA NA STRONIE GŁÓWNEJ + STOPKA -->
+    <section class="cta-box">
+      <div class="container">
+        <div class="cta-box-inner reveal">
+          <div>
+            <span class="eyebrow" style="margin-bottom:6px;">Rezerwacja terminu</span>
+            <h2>Zapisy prowadzę przez formularz na stronie głównej</h2>
+            <p>
+              Kliknij przycisk obok, aby przejść do formularza zgłoszeniowego i zarezerwować termin na ferie zimowe 2027 w Gdańsku lub z dojazdem.
+            </p>
+          </div>
+          <a href="index.html#kontakt?temat=Ferie+zimowe+2027" class="oval-cta">
+            <span>Przejdź do formularza</span>
+            <svg viewBox="0 0 260 76" preserveAspectRatio="none" aria-hidden="true">
+              <path class="sketch-loop" d="M 40,13 C 104,4 216,7 246,28 C 262,40 244,63 172,67 C 94,71 19,64 10,43 C 4,26 39,15 104,17" />
+            </svg>
+          </a>
+        </div>
+
+        <footer>
+          <div class="footer-inner">
+            <div><strong>ANiMATi</strong> — Ferie Zimowe 2027 • Matteo Ciompallini • Gdańsk</div>
+            <div class="footer-links">
+              <a href="index.html">Strona główna</a>
+              <a href="https://www.matteociompallini.com/works" target="_blank" rel="noopener noreferrer">Portfolio</a>
+              <a href="https://www.behance.net/ciompallini" target="_blank" rel="noopener noreferrer">Behance</a>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const progressEl = document.getElementById('scroll-progress');
+    window.addEventListener('scroll', () => {
+      const h = document.documentElement;
+      const max = h.scrollHeight - h.clientHeight;
+      const pct = max > 0 ? (window.scrollY / max) * 100 : 0;
+      progressEl.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    }, { passive: true });
+
+    const menuBtn = document.getElementById('menu-btn');
+    const mainNav = document.getElementById('main-nav');
+    menuBtn.addEventListener('click', () => {
+      const isOpen = mainNav.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(isOpen));
+    });
+    mainNav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mainNav.classList.remove('open');
+        menuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.08 });
+      revealEls.forEach(el => observer.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add('is-visible'));
+    }
+  </script>
+</body>
+</html>
